@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Flashcard Quiz App</title>
+
+<style>
+:root {
+    --primary: #2563eb;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.app {
+    width: 380px;
+    background: var(--card);
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 15px 25px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+h2 {
+    margin-bottom: 15px;
+}
+
+.flashcard-container {
+    perspective: 1000px;
+    margin-bottom: 10px;
+}
+
+.flashcard {
+    width: 100%;
+    min-height: 140px;
+    background: var(--primary);
+    color: white;
+    border-radius: 10px;
+    padding: 20px;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform 0.6s;
+}
+
+.flashcard.flip {
+    transform: rotateY(180deg);
+}
+
+.flashcard div {
+    backface-visibility: hidden;
+}
+
+.flashcard .back {
+    transform: rotateY(180deg);
+}
+
+.counter {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 10px;
+}
+
+.controls button,
+.form button {
+    padding: 8px 12px;
+    margin: 5px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.primary { background: var(--primary); color: white; }
+.danger { background: #dc2626; color: white; }
+.secondary { background: #e5e7eb; }
+
+.form input {
+    width: 95%;
+    padding: 8px;
+    margin: 5px 0;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+    <h2>Flashcard Quiz App</h2>
+
+    <div class="flashcard-container">
+        <div class="flashcard" id="flashcard" onclick="flipCard()">
+            <div class="front" id="questionText"></div>
+            <div class="back" id="answerText"></div>
+        </div>
+    </div>
+
+    <div class="counter" id="counter"></div>
+
+    <div class="controls">
+        <button class="secondary" onclick="prevCard()">Previous</button>
+        <button class="secondary" onclick="nextCard()">Next</button>
+    </div>
+
+    <hr>
+
+    <div class="form">
+        <input type="text" id="questionInput" placeholder="Enter question">
+        <input type="text" id="answerInput" placeholder="Enter answer">
+        <br>
+        <button class="primary" onclick="addCard()">Add</button>
+        <button class="secondary" onclick="updateCard()">Update</button>
+        <button class="danger" onclick="deleteCard()">Delete</button>
+    </div>
+</div>
+
+<script>
+/* ---------- Data Management ---------- */
+let flashcards = JSON.parse(localStorage.getItem("flashcards")) || [
+    { question: "What is HTML?", answer: "HyperText Markup Language" },
+    { question: "What is CSS?", answer: "Cascading Style Sheets" },
+    { question: "What is JavaScript?", answer: "Client-side scripting language" }
+];
+
+let currentIndex = 0;
+
+/* ---------- UI Functions ---------- */
+const card = document.getElementById("flashcard");
+const questionText = document.getElementById("questionText");
+const answerText = document.getElementById("answerText");
+const counter = document.getElementById("counter");
+
+function loadCard() {
+    card.classList.remove("flip");
+    questionText.innerText = flashcards[currentIndex].question;
+    answerText.innerText = flashcards[currentIndex].answer;
+    counter.innerText = `Card ${currentIndex + 1} of ${flashcards.length}`;
+    saveToStorage();
+}
+
+function flipCard() {
+    card.classList.toggle("flip");
+}
+
+/* ---------- Navigation ---------- */
+function nextCard() {
+    currentIndex = (currentIndex + 1) % flashcards.length;
+    loadCard();
+}
+
+function prevCard() {
+    currentIndex =
+        (currentIndex - 1 + flashcards.length) % flashcards.length;
+    loadCard();
+}
+
+/* ---------- CRUD Operations ---------- */
+function addCard() {
+    const q = questionInput.value.trim();
+    const a = answerInput.value.trim();
+
+    if (!q || !a) return alert("Please fill in both fields");
+
+    flashcards.push({ question: q, answer: a });
+    currentIndex = flashcards.length - 1;
+    clearInputs();
+    loadCard();
+}
+
+function updateCard() {
+    const q = questionInput.value.trim();
+    const a = answerInput.value.trim();
+
+    if (!q || !a) return alert("Please fill in both fields");
+
+    flashcards[currentIndex] = { question: q, answer: a };
+    clearInputs();
+    loadCard();
+}
+
+function deleteCard() {
+    if (flashcards.length === 1)
+        return alert("At least one flashcard is required");
+
+    flashcards.splice(currentIndex, 1);
+    currentIndex = 0;
+    loadCard();
+}
+
+/* ---------- Utilities ---------- */
+function clearInputs() {
+    questionInput.value = "";
+    answerInput.value = "";
+}
+
+function saveToStorage() {
+    localStorage.setItem("flashcards", JSON.stringify(flashcards));
+}
+
+/* ---------- Initial Load ---------- */
+loadCard();
+</script>
+
+</body>
+</html>
