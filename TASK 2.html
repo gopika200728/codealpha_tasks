@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Fitness Tracker App</title>
+    <link rel="stylesheet" href="TASK 2.CSS">
+</head>
+<body>
+
+<div class="container">
+    <h1>🏃 Fitness Tracker</h1>
+
+    <form id="fitnessForm">
+        <input type="number" id="steps" placeholder="Steps" required>
+        <input type="text" id="workout" placeholder="Workout Type" required>
+        <input type="number" id="calories" placeholder="Calories Burned" required>
+        <button type="submit">Add Activity</button>
+    </form>
+
+    <h2>📊 Dashboard</h2>
+    <div class="dashboard">
+        <p>Total Steps: <span id="totalSteps">0</span></p>
+        <p>Total Calories: <span id="totalCalories">0</span></p>
+    </div>
+
+    <h2>📅 Activity Log</h2>
+    <ul id="activityList"></ul>
+</div>
+
+<script src=""></script>
+</body>
+</html>
